@@ -424,6 +424,11 @@ SlashCmdList.SKILLSCRIBE = function(msg)
 		else
 			ns.Print("usage: /sks sort <best|raw|sell|de>  (or click a column header)")
 		end
+	elseif msg == "colors" or msg == "colours" then
+		local n = 0
+		for _ in pairs(ns.ColorFixed or {}) do n = n + 1 end
+		ns.Print(("%d recipes use corrected orange/yellow/green/grey levels (%d built in, %d more from your LoreScribe data this session)."):format(
+			n, (function() local c = 0 for _ in pairs(ns.COLOR_FIX or {}) do c = c + 1 end return c end)(), ns.loreColorFixes or 0))
 	elseif msg == "grey" or msg == "gray" then
 		db.showGrey = not db.showGrey
 		ns.Print("grey recipes " .. (db.showGrey and "shown (unranked)." or "hidden."))
@@ -481,7 +486,7 @@ SlashCmdList.SKILLSCRIBE = function(msg)
 		end
 		ns.Print("no known recipe matches that.")
 	else
-		ns.Print("/sks (toggle panel), /sks plan (what to learn next), /sks de (disenchant window), /sks ahcap <n>, /sks ahstacks <n>, /sks ahage <days>, /sks unexclude, /sks bonus [percent|auto|add|mult] (Working Overtime skill-up bonus), /sks sort <best|raw|sell|de>, /sks chance <yellow|green> <percent>, /sks grey, /sks highlight, /sks spec [name|none], /sks debug <recipe>")
+		ns.Print("/sks (toggle panel), /sks plan (what to learn next), /sks de (disenchant window), /sks ahcap <n>, /sks ahstacks <n>, /sks ahage <days>, /sks unexclude, /sks bonus [percent|auto|add|mult] (Working Overtime skill-up bonus), /sks sort <best|raw|sell|de>, /sks chance <yellow|green> <percent>, /sks grey, /sks colors, /sks highlight, /sks spec [name|none], /sks debug <recipe>")
 	end
 end
 
@@ -549,6 +554,11 @@ frame:SetScript("OnEvent", function(_, event, a)
 		end
 		if ns.PlanVisible and ns.PlanVisible() then ns.RefreshPlan() end
 	elseif event == "PLAYER_LOGIN" then
+		-- recipe colours you've seen in game (LoreScribe) beat Wowhead's numbers
+		if ns.ApplyLoreColors then
+			local ok, n = pcall(ns.ApplyLoreColors)
+			ns.loreColorFixes = ok and n or 0
+		end
 		C_Timer.After(2, function() pcall(ns.ReadSkillLevels) end)
 	elseif event == "SKILL_LINES_CHANGED" then
 		pcall(ns.ReadSkillLevels)
